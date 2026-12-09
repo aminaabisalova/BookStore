@@ -73,6 +73,7 @@ namespace BookStore
             RefreshProductList();
         }
 
+
         private void buttonSortByPrice_Click(object sender, EventArgs e)
         {
             catalog.SortByPrice(priceAscending);
