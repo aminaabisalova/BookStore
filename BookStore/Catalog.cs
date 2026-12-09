@@ -8,16 +8,17 @@ using System.Threading.Tasks;
 
 namespace BookStore
 {
-    public class Catalog : IEnumerable
+    public class Catalog : IEnumerable<Product>, IComparable<Catalog>
     {
         private List<Product> products { get; set; }
         public int Count = 0;
 
-        public Catalog(string filename) {
+        public Catalog(string filename)
+        {
             products = new List<Product>();
             StreamReader reader = new StreamReader(filename);
             while (!reader.EndOfStream)
-            { 
+            {
                 string s = reader.ReadLine();
                 string[] ss = s.Split("|");
                 Product p;
@@ -49,15 +50,81 @@ namespace BookStore
         public Product? GetById(int id)
         {
             foreach (var item in products)
-            { 
+            {
                 if (item.Id == id) return item;
             }
             return null;
         }
 
-        public IEnumerator GetEnumerator()
+        public IEnumerator<Product> GetEnumerator()
         {
             return products.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return products.GetEnumerator();
+        }
+
+        public int CompareTo(Catalog other)
+        {
+            if (other == null) return 1;
+            if (Count > other.Count) return 1;
+            if (Count < other.Count) return -1;
+            return 0;
+        }
+
+        public void SortByName(bool ascending)
+        {
+            for (int i = 0; i < products.Count - 1; i++)
+            {
+                for (int j = 0; j < products.Count - 1 - i; j++)
+                {
+                    int res = string.Compare(products[j].Name, products[j + 1].Name);
+                    bool change;
+                    if (ascending)
+                        change = res > 0;
+                    else
+                        change = res < 0;
+
+                    if (change)
+                    {
+                        Product temp = products[j];
+                        products[j] = products[j + 1];
+                        products[j + 1] = temp;
+                    }
+                }
+            }
+        }
+
+        public void SortByPrice(bool ascending)
+        {
+            for (int i = 0; i < products.Count - 1; i++)
+            {
+                for (int j = 0; j < products.Count - 1 - i; j++)
+                {
+                    decimal p1 = products[j].GetPrice();
+                    decimal p2 = products[j + 1].GetPrice();
+                    int res;
+                    if (p1 > p2) res = 1;
+                    else if (p1 < p2) res = -1;
+                    else res = 0;
+
+                    bool change;
+                    if (ascending)
+                        change = res > 0;
+                    else
+                        change = res < 0;
+
+                    if (change)
+                    {
+                        Product temp = products[j];
+                        products[j] = products[j + 1];
+                        products[j + 1] = temp;
+                    }
+                }
+            }
+
         }
     }
 }

@@ -62,5 +62,35 @@ namespace BookStore
             Form form = new FormCart(cart);
             form.ShowDialog();
         }
+
+        private bool nameAscending = true;
+        private bool priceAscending = true;
+
+        private void buttonSortByName_Click(object sender, EventArgs e)
+        {
+            catalog.SortByName(nameAscending);
+            nameAscending = !nameAscending;
+            RefreshProductList();
+        }
+
+        private void buttonSortByPrice_Click(object sender, EventArgs e)
+        {
+            catalog.SortByPrice(priceAscending);
+            priceAscending = !priceAscending;
+            RefreshProductList();
+        }
+
+        private void RefreshProductList()
+        {
+            listViewProducts.Items.Clear();
+            foreach (Product item in catalog)
+            {
+                ListViewItem list_item = new ListViewItem(item.Id.ToString());
+                list_item.SubItems.Add(item.Name);
+                list_item.SubItems.Add(item.Description);
+                list_item.SubItems.Add(item.Price.ToString());
+                listViewProducts.Items.Add(list_item);
+            }
+        }
     }
 }
